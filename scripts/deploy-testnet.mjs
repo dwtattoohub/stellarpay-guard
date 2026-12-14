@@ -161,6 +161,24 @@ const inv2 = await submit(
 const cancelled = await submit(payee, contract.call("cancel_invoice", addr(payee.publicKey()), u64(inv2.returnValue)), "cancelInvoice2");
 evidence.invoice2 = { id: String(inv2.returnValue), statusAfterCancel: JSON.parse(JSON.stringify(cancelled.returnValue, (_, v) => (typeof v === "bigint" ? String(v) : v))) };
 
+// 8. v1.1 surface: is_payable preflight, extend_due_date, get_invoices page
+sim = await simulate(payer, contractId, "is_payable", [u64(inv1.returnValue), addr(payer.publicKey())]);
+evidence.isPayableAfterPaid = scValToNative(sim.result.retval);
+const inv3 = await submit(
+  payee,
+  contract.call("create_invoice", addr(payee.publicKey()), addr(payer.publicKey()), addr(NATIVE_TOKEN),
+    nativeToScVal(50_000_000n, { type: "i128" }), nativeToScVal("Tattoo session deposit - milestone 2", { type: "string" }), u64(dueAt)),
+  "createInvoice3",
+);
+sim = await simulate(payer, contractId, "is_payable", [u64(inv3.returnValue), addr(payer.publicKey())]);
+evidence.isPayablePending = scValToNative(sim.result.retval);
+const extendedDue = dueAt + 7 * 24 * 60 * 60;
+const extended = await submit(payee, contract.call("extend_due_date", addr(payee.publicKey()), u64(inv3.returnValue), u64(extendedDue)), "extendInvoice3");
+evidence.invoice3 = { id: String(inv3.returnValue), extendedDueAt: extendedDue, status: JSON.parse(JSON.stringify(extended.returnValue, (_, v) => (typeof v === "bigint" ? String(v) : v))) };
+sim = await simulate(payee, contractId, "get_invoices", [u64(1), nativeToScVal(20, { type: "u32" })]);
+evidence.getInvoicesCount = scValToNative(sim.result.retval).length;
+console.log(`isPayable pending=${evidence.isPayablePending} afterPaid=${evidence.isPayableAfterPaid} getInvoices=${evidence.getInvoicesCount}`);
+
 sim = await simulate(payee, contractId, "invoice_count", []);
 evidence.invoiceCountFinal = String(scValToNative(sim.result.retval));
 evidence.finishedAt = new Date().toISOString();

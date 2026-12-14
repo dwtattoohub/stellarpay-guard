@@ -13,7 +13,7 @@
 
 use soroban_sdk::{
     contract, contracterror, contractevent, contractimpl, contracttype, token, Address, Env,
-    String,
+    String, Vec,
 };
 
 /// Ledgers to keep invoice entries alive for (~30 days at ~5s/ledger).
@@ -36,6 +36,7 @@ pub enum Error {
     PayerMismatch = 8,
     InvoiceExpired = 9,
     SelfPayment = 10,
+    InvalidExtension = 11,
 }
 
 #[contracttype]
@@ -101,6 +102,16 @@ pub struct InvoiceCancelled {
     #[topic]
     pub payee: Address,
     pub amount: i128,
+}
+
+#[contractevent]
+pub struct InvoiceDueDateExtended {
+    #[topic]
+    pub id: u64,
+    #[topic]
+    pub payee: Address,
+    pub old_due_at: u64,
+    pub new_due_at: u64,
 }
 
 #[contract]
@@ -269,6 +280,91 @@ impl StellarPayGuard {
         Ok(invoice)
     }
 
+    /// Extend the due date of a still-pending invoice. Only its payee can
+    /// extend, and only forwards — a payer who was shown an earlier due
+    /// date can never have the window silently shortened, and paid or
+    /// cancelled invoices are immutable.
+    pub fn extend_due_date(
+        env: Env,
+        payee: Address,
+        id: u64,
+        new_due_at: u64,
+    ) -> Result<Invoice, Error> {
+        payee.require_auth();
+        let key = DataKey::Invoice(id);
+        let mut invoice: Invoice = env
+            .storage()
+            .persistent()
+            .get(&key)
+            .ok_or(Error::InvoiceNotFound)?;
+        if invoice.payee != payee {
+            return Err(Error::NotPayee);
+        }
+        match invoice.status {
+            InvoiceStatus::Paid => return Err(Error::AlreadyPaid),
+            InvoiceStatus::Cancelled => return Err(Error::InvoiceCancelled),
+            InvoiceStatus::Pending => {}
+        }
+        if new_due_at <= invoice.due_at || new_due_at <= env.ledger().timestamp() {
+            return Err(Error::InvalidExtension);
+        }
+        let old_due_at = invoice.due_at;
+        invoice.due_at = new_due_at;
+        env.storage().persistent().set(&key, &invoice);
+        env.storage()
+            .persistent()
+            .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
+        InvoiceDueDateExtended {
+            id,
+            payee,
+            old_due_at,
+            new_due_at,
+        }
+        .publish(&env);
+        Ok(invoice)
+    }
+
+    /// Preflight for wallets/UIs: would `pay_invoice(payer, id)` pass the
+    /// guard checks right now (ignoring token balance)? Lets a payer see
+    /// "not payable" before signing anything.
+    pub fn is_payable(env: Env, id: u64, payer: Address) -> bool {
+        let invoice: Option<Invoice> = env.storage().persistent().get(&DataKey::Invoice(id));
+        match invoice {
+            None => false,
+            Some(inv) => {
+                inv.status == InvoiceStatus::Pending
+                    && payer != inv.payee
+                    && inv
+                        .expected_payer
+                        .as_ref()
+                        .map(|expected| *expected == payer)
+                        .unwrap_or(true)
+                    && env.ledger().timestamp() <= inv.due_at
+            }
+        }
+    }
+
+    /// Read a page of invoices by id range for dashboards. `limit` is
+    /// capped at 20; missing/archived ids are skipped.
+    pub fn get_invoices(env: Env, start_id: u64, limit: u32) -> Vec<Invoice> {
+        let mut out = Vec::new(&env);
+        let capped = if limit > 20 { 20 } else { limit };
+        let mut id = if start_id == 0 { 1 } else { start_id };
+        let mut checked = 0u32;
+        while checked < capped {
+            if let Some(inv) = env
+                .storage()
+                .persistent()
+                .get::<_, Invoice>(&DataKey::Invoice(id))
+            {
+                out.push_back(inv);
+            }
+            id += 1;
+            checked += 1;
+        }
+        out
+    }
+
     /// How many invoices have ever been created (ids run 1..=count).
     pub fn invoice_count(env: Env) -> u64 {
         let next: u64 = env
@@ -281,7 +377,7 @@ impl StellarPayGuard {
 
     /// Contract version string, for frontends / smoke checks.
     pub fn version(env: Env) -> String {
-        String::from_str(&env, "stellarpay-guard/1.0.0")
+        String::from_str(&env, "stellarpay-guard/1.1.0")
     }
 }
 

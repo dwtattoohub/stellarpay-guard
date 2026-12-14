@@ -1,0 +1,125 @@
+{
+  "network": "testnet",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "startedAt": "2026-12-14T16:46:36.166Z",
+  "payee": "GDPZBHDFY5UGH76JJGPNYLTKLSB7MZXMYJ6V7P6GV2HS2NNCXEMLB5DK",
+  "payer": "GAUJX654MH63YEPUDWQEC7CRPHU5JDC42XM4ATVUAA7HZFVG7IQ3XA3O",
+  "nativeToken": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "transactions": {
+    "uploadWasm": {
+      "hash": "9796aa7d1ef335d77b73ea60d8bb5683b77445e2bec74ab4db0f57821ca8b60a",
+      "status": "SUCCESS"
+    },
+    "createContract": {
+      "hash": "baf1c4b4b29018cee5d44bbbb9b616855c8a3f9f32655abbb1eed0bb460bbb39",
+      "status": "SUCCESS"
+    },
+    "createInvoice1": {
+      "hash": "973f0addf095b5cf1f380dbe873c98ed4288e58c0037b1d966f1140bfe3a26b5",
+      "status": "SUCCESS"
+    },
+    "payInvoice1": {
+      "hash": "3cbb08eaf97fc03f2cdc6e49909f7ad653cfc557b1fb57ee85f5ff9791f343c0",
+      "status": "SUCCESS"
+    },
+    "createInvoice2": {
+      "hash": "e6ed972f3aa73ae0c3e091adc87653d1e5c8f54ee1bb99e02df753cd9a181df5",
+      "status": "SUCCESS"
+    },
+    "cancelInvoice2": {
+      "hash": "8908dfef6571868ee2de0c7b517d7b5f90db5fea373c73e21ecf5d15484be60d",
+      "status": "SUCCESS"
+    },
+    "createInvoice3": {
+      "hash": "2917ccb35c349bc35021d23e355da2175bf1f839f08512971f56416beeb4d95d",
+      "status": "SUCCESS"
+    },
+    "extendInvoice3": {
+      "hash": "15cf2e41c05da6b11a7a33370d457fe2937e8bb9a640958cbaae5c4714dea108",
+      "status": "SUCCESS"
+    }
+  },
+  "wasmSha256": "508dfa4c0cb7cd6991a95cd85f98d12ca05a279022f246d4efbe4d3993d31717",
+  "wasmBytes": 10926,
+  "contractId": "CB2RCPA6S6QYQWT4VICTNJDB4H5LHWXX6E4NKVZ6YR6MIQS4YO35G2FJ",
+  "version": "stellarpay-guard/1.1.0",
+  "invoice_count": "0",
+  "invoice1": {
+    "id": "1",
+    "amountStroops": "250000000",
+    "dueAt": 1797871653
+  },
+  "invoice1BeforePay": {
+    "amount": "250000000",
+    "created_at": "1797266858",
+    "due_at": "1797871653",
+    "expected_payer": "GAUJX654MH63YEPUDWQEC7CRPHU5JDC42XM4ATVUAA7HZFVG7IQ3XA3O",
+    "id": "1",
+    "memo": "Logo design - milestone 1",
+    "paid_at": "0",
+    "payee": "GDPZBHDFY5UGH76JJGPNYLTKLSB7MZXMYJ6V7P6GV2HS2NNCXEMLB5DK",
+    "payer": null,
+    "status": [
+      "Pending"
+    ],
+    "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+  },
+  "invoice1Paid": {
+    "amount": "250000000",
+    "created_at": "1797266858",
+    "due_at": "1797871653",
+    "expected_payer": "GAUJX654MH63YEPUDWQEC7CRPHU5JDC42XM4ATVUAA7HZFVG7IQ3XA3O",
+    "id": "1",
+    "memo": "Logo design - milestone 1",
+    "paid_at": "1797266863",
+    "payee": "GDPZBHDFY5UGH76JJGPNYLTKLSB7MZXMYJ6V7P6GV2HS2NNCXEMLB5DK",
+    "payer": "GAUJX654MH63YEPUDWQEC7CRPHU5JDC42XM4ATVUAA7HZFVG7IQ3XA3O",
+    "status": [
+      "Paid"
+    ],
+    "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+  },
+  "doublePayRejected": true,
+  "invoice2": {
+    "id": "2",
+    "statusAfterCancel": {
+      "amount": "100000000",
+      "created_at": "1797266868",
+      "due_at": "1797871653",
+      "expected_payer": null,
+      "id": "2",
+      "memo": "Cancelled demo invoice",
+      "paid_at": "0",
+      "payee": "GDPZBHDFY5UGH76JJGPNYLTKLSB7MZXMYJ6V7P6GV2HS2NNCXEMLB5DK",
+      "payer": null,
+      "status": [
+        "Cancelled"
+      ],
+      "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+    }
+  },
+  "isPayableAfterPaid": false,
+  "isPayablePending": true,
+  "invoice3": {
+    "id": "3",
+    "extendedDueAt": 1798476453,
+    "status": {
+      "amount": "50000000",
+      "created_at": "1797266878",
+      "due_at": "1798476453",
+      "expected_payer": "GAUJX654MH63YEPUDWQEC7CRPHU5JDC42XM4ATVUAA7HZFVG7IQ3XA3O",
+      "id": "3",
+      "memo": "Tattoo session deposit - milestone 2",
+      "paid_at": "0",
+      "payee": "GDPZBHDFY5UGH76JJGPNYLTKLSB7MZXMYJ6V7P6GV2HS2NNCXEMLB5DK",
+      "payer": null,
+      "status": [
+        "Pending"
+      ],
+      "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+    }
+  },
+  "getInvoicesCount": 3,
+  "invoiceCountFinal": "3",
+  "finishedAt": "2026-12-14T16:48:04.080Z"
+}

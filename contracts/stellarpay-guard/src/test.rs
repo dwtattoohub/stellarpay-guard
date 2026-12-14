@@ -78,7 +78,7 @@ fn create_get_and_count() {
     assert_eq!(inv.paid_at, 0);
     assert_eq!(
         f.client().version(),
-        String::from_str(&f.env, "stellarpay-guard/1.0.0")
+        String::from_str(&f.env, "stellarpay-guard/1.1.0")
     );
 }
 
@@ -223,4 +223,57 @@ fn failed_transfer_leaves_invoice_pending() {
     assert_eq!(inv.status, InvoiceStatus::Pending);
     assert_eq!(inv.payer, None);
     assert_eq!(inv.paid_at, 0);
+}
+
+#[test]
+fn extend_due_date_only_forwards_for_payee() {
+    let f = setup();
+    let id = create(&f, None, 100);
+    let later = DUE + 86_400;
+    let inv = f.client().extend_due_date(&f.payee, &id, &later);
+    assert_eq!(inv.due_at, later);
+    // Cannot shorten, cannot extend as stranger.
+    assert!(f.client().try_extend_due_date(&f.payee, &id, &DUE).is_err());
+    let stranger = Address::generate(&f.env);
+    assert!(f
+        .client()
+        .try_extend_due_date(&stranger, &id, &(later + 1))
+        .is_err());
+    // Payable at the original due date thanks to the extension.
+    f.env.ledger().set_timestamp(DUE + 1);
+    assert!(f.client().is_payable(&id, &f.payer));
+    f.client().pay_invoice(&f.payer, &id);
+    // Paid invoices are immutable.
+    assert!(f
+        .client()
+        .try_extend_due_date(&f.payee, &id, &(later + 86_400))
+        .is_err());
+}
+
+#[test]
+fn is_payable_preflight() {
+    let f = setup();
+    let id = create(&f, Some(f.payer.clone()), 100);
+    assert!(f.client().is_payable(&id, &f.payer));
+    assert!(!f.client().is_payable(&id, &f.payee));
+    let stranger = Address::generate(&f.env);
+    assert!(!f.client().is_payable(&id, &stranger));
+    assert!(!f.client().is_payable(&999, &f.payer));
+    f.env.ledger().set_timestamp(DUE + 1);
+    assert!(!f.client().is_payable(&id, &f.payer));
+}
+
+#[test]
+fn get_invoices_pages_and_caps() {
+    let f = setup();
+    for amount in 1..=25i128 {
+        create(&f, None, amount);
+    }
+    let page = f.client().get_invoices(&1, &100);
+    assert_eq!(page.len(), 20);
+    assert_eq!(page.get(0).unwrap().id, 1);
+    let rest = f.client().get_invoices(&21, &20);
+    assert_eq!(rest.len(), 5);
+    assert_eq!(rest.get(4).unwrap().amount, 25);
+    assert_eq!(f.client().get_invoices(&0, &2).len(), 2);
 }

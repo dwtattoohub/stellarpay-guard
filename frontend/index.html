@@ -28,7 +28,9 @@
       <h2>1. Look up an invoice (read-only, no wallet)</h2>
       <label>Invoice ID <input id="lookup-id" type="number" min="1" value="1" /></label>
       <button id="lookup-btn" type="button">Get invoice</button>
-      <pre id="lookup-out" aria-live="polite"></pre>
+      <div id="lookup-out" aria-live="polite"></div>
+      <button id="recent-btn" type="button">Show recent invoices</button>
+      <pre id="recent-out" aria-live="polite"></pre>
     </section>
 
     <section>
@@ -63,6 +65,13 @@
         <button type="submit">Cancel invoice</button>
       </form>
 
+      <form id="extend-form">
+        <h3>Extend due date (payee only, pending, forwards only)</h3>
+        <label>Invoice ID <input id="extend-id" type="number" min="1" value="1" required /></label>
+        <label>New due in (days from now) <input id="extend-days" type="number" min="1" value="14" required /></label>
+        <button type="submit">Extend due date</button>
+      </form>
+
       <pre id="action-out" aria-live="polite"></pre>
     </section>
 
@@ -72,6 +81,7 @@
         <li><strong>create_invoice</strong> — payee fixes token, exact amount, memo, due date and optional expected payer.</li>
         <li><strong>pay_invoice</strong> — contract transfers exactly that amount to that payee; double payment, wrong payer, expired or cancelled invoices are rejected.</li>
         <li><strong>get_invoice</strong> — anyone can verify an invoice before paying.</li>
+        <li><strong>extend_due_date / is_payable / get_invoices</strong> — payee can extend a pending invoice (never shorten it); wallets preflight payability before signing; dashboards page recent invoices.</li>
         <li><strong>cancel_invoice</strong> — only the payee, only while pending; paid invoices can never be clawed back.</li>
       </ul>
     </section>

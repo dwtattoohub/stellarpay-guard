@@ -9,8 +9,8 @@ window.STELLARPAY_CONFIG = {
   // Native XLM Stellar Asset Contract on testnet
   // (verified: `stellar contract id asset --asset native --network testnet`)
   nativeToken: "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
-  contractId: "CAU2IDQDC5JLJYKW6XKK4IUUIZZSXZJGUF3ZXBX5CX3WXD7REG2KP5GA",
+  contractId: "CB2RCPA6S6QYQWT4VICTNJDB4H5LHWXX6E4NKVZ6YR6MIQS4YO35G2FJ",
   // Public key used only as the source account for read-only simulations.
   readOnlySource: "GDPZBHDFY5UGH76JJGPNYLTKLSB7MZXMYJ6V7P6GV2HS2NNCXEMLB5DK",
-  explorerContractUrl: "https://stellar.expert/explorer/testnet/contract/CAU2IDQDC5JLJYKW6XKK4IUUIZZSXZJGUF3ZXBX5CX3WXD7REG2KP5GA",
+  explorerContractUrl: "https://stellar.expert/explorer/testnet/contract/CB2RCPA6S6QYQWT4VICTNJDB4H5LHWXX6E4NKVZ6YR6MIQS4YO35G2FJ",
 };

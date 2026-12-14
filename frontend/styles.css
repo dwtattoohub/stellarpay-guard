@@ -12,3 +12,12 @@ input { display: block; width: 100%; max-width: 480px; padding: .45rem; margin-t
 button { padding: .5rem 1rem; margin: .5rem 0; cursor: pointer; }
 pre { background: #8882; padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; min-height: 1.2em; }
 footer { border-top: 1px solid #8886; font-size: .9rem; }
+
+.invoice-card { border: 1px solid #8886; border-radius: 12px; padding: 1rem; margin: .75rem 0; }
+.invoice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .6rem; }
+.invoice-grid dt { font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; opacity: .75; }
+.invoice-grid dd { margin: 0; word-break: break-all; }
+.pill { border-radius: 999px; padding: .1rem .6rem; font-size: .85rem; font-weight: 700; border: 1px solid currentColor; }
+.pill-pending { color: #b58900; } .pill-paid { color: #1a7f37; } .pill-cancelled { color: #cf222e; }
+.trust { font-size: .92rem; }
+@media (max-width: 560px) { body { margin: 1rem auto; } input { max-width: none; } }

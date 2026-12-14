@@ -17,23 +17,27 @@ pre-opening scaffold code was reused. Testnet only — no real funds.
 
 | Item | Value |
 |---|---|
-| Contract | `CAU2IDQDC5JLJYKW6XKK4IUUIZZSXZJGUF3ZXBX5CX3WXD7REG2KP5GA` |
-| Explorer | https://stellar.expert/explorer/testnet/contract/CAU2IDQDC5JLJYKW6XKK4IUUIZZSXZJGUF3ZXBX5CX3WXD7REG2KP5GA |
+| Contract | `CB2RCPA6S6QYQWT4VICTNJDB4H5LHWXX6E4NKVZ6YR6MIQS4YO35G2FJ` |
+| Explorer | https://stellar.expert/explorer/testnet/contract/CB2RCPA6S6QYQWT4VICTNJDB4H5LHWXX6E4NKVZ6YR6MIQS4YO35G2FJ |
 | Network | Stellar testnet (`Test SDF Network ; September 2015`) |
 | RPC | `https://soroban-testnet.stellar.org` |
 | Token used in demo | Native XLM SAC `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` |
-| WASM SHA-256 | `13e847521e0e6a65faeccecb6b2673b477be70abf63aa98f63d4b233140e42ae` (8,947 bytes) |
+| WASM SHA-256 | `508dfa4c0cb7cd6991a95cd85f98d12ca05a279022f246d4efbe4d3993d31717` (10,926 bytes) |
 
-Real testnet transactions (all `SUCCESS`, see `docs/evidence.md` /
-`docs/evidence.json`):
+Real testnet transactions (all `SUCCESS`, see `docs/evidence-v1.1.md` /
+`docs/evidence-v1.1.json`; v1.0 evidence kept in `docs/evidence.md`):
 
-- Deploy: `b5fc976bf11c5fb198fe1c366f0a400d434389ace5ada94295dc90911b67508c`
-- Create invoice #1 (25 XLM): `94ddceea2ae8751fd5d1691be0e930450fd22967fdf8683a66ac7977ed70fa47`
-- Pay invoice #1: `20a4d2332b2dea39360d21e497cdb1f98b8ceed0c8f1a76e85ce06f4ccb32081`
-- Create + cancel invoice #2: `3933636807d259982bdb90d79f04d9fc2ed82777c1498e27350d6f055a137375`,
-  `2221790497aba188b7b3ba402aeea0ec45abbff44de87d26502cef729d28c1e4`
+- Deploy: `baf1c4b4b29018cee5d44bbbb9b616855c8a3f9f32655abbb1eed0bb460bbb39`
+- Create invoice #1 (25 XLM): `973f0addf095b5cf1f380dbe873c98ed4288e58c0037b1d966f1140bfe3a26b5`
+- Pay invoice #1: `3cbb08eaf97fc03f2cdc6e49909f7ad653cfc557b1fb57ee85f5ff9791f343c0`
+- Create + cancel invoice #2: `e6ed972f3aa73ae0c3e091adc87653d1e5c8f54ee1bb99e02df753cd9a181df5`,
+  `8908dfef6571868ee2de0c7b517d7b5f90db5fea373c73e21ecf5d15484be60d`
 - A second payment attempt on invoice #1 was simulated and **rejected**
   (`AlreadyPaid`) — the guard working as designed.
+- Invoice #3 (5 XLM, pending) created and due date extended on-chain:
+  `2917ccb35c349bc35021d23e355da2175bf1f839f08512971f56416beeb4d95d`,
+  `15cf2e41c05da6b11a7a33370d457fe2937e8bb9a640958cbaae5c4714dea108`;
+  `is_payable` returned true while pending, false after payment.
 
 ## Problem
 
@@ -56,12 +60,15 @@ proof of settlement.
 | `get_invoice(id) -> Invoice` | anyone | Read/verify an invoice before paying |
 | `cancel_invoice(payee, id) -> Invoice` | payee (auth) | Cancels a pending invoice; paid invoices can never be cancelled |
 | `invoice_count() -> u64` | anyone | Total invoices created |
-| `version() -> String` | anyone | `stellarpay-guard/1.0.0` |
+| `extend_due_date(payee, id, new_due_at) -> Invoice` | payee (auth) | Extends a pending invoice forwards only; never shortens, paid/cancelled immutable |
+| `is_payable(id, payer) -> bool` | anyone | Wallet preflight: would the guard accept this payer right now? |
+| `get_invoices(start_id, limit) -> Vec<Invoice>` | anyone | Dashboard paging, limit capped at 20 |
+| `version() -> String` | anyone | `stellarpay-guard/1.1.0` |
 
 Guards enforced on-chain (typed `Error`s): non-positive amount, past due
 date, memo over 128 bytes, self-payment, wrong expected payer, expired
 invoice, already-paid invoice, cancelled invoice, cancel by non-payee,
-unknown id. Events: `InvoiceCreated`, `InvoicePaid`, `InvoiceCancelled`.
+unknown id. Events: `InvoiceCreated`, `InvoicePaid`, `InvoiceCancelled`, `InvoiceDueDateExtended`.
 No custody (funds move payer → payee in one transaction), no admin key, no
 upgrade path. Invoice entries get ~30 days of TTL, extended on writes.
 
@@ -74,7 +81,7 @@ upgrade path. Invoice entries get ~30 days of TTL, extended on writes.
 Prerequisites: Rust (with `wasm32v1-none` target) and Stellar CLI 30+.
 
 ```sh
-cargo test                 # 13 unit tests
+cargo test                 # 16 unit tests
 stellar contract build     # WASM -> target/wasm32v1-none/release/stellarpay_guard.wasm
 ```
 
@@ -90,7 +97,7 @@ cd scripts && npm install && node deploy-testnet.mjs   # Node / stellar-sdk vari
 Manual invocation example:
 
 ```sh
-stellar contract invoke --id CAU2IDQDC5JLJYKW6XKK4IUUIZZSXZJGUF3ZXBX5CX3WXD7REG2KP5GA \
+stellar contract invoke --id CB2RCPA6S6QYQWT4VICTNJDB4H5LHWXX6E4NKVZ6YR6MIQS4YO35G2FJ \
   --network testnet --source-account <your-identity> -- get_invoice --id 1
 ```
 
@@ -103,19 +110,23 @@ loaded from CDN, no build step):
 cd frontend && python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
-- Look up any invoice read-only via RPC simulation (no wallet), including
-  shareable links like `index.html?invoice=1`.
+- Look up any invoice read-only via RPC simulation (no wallet) as a human
+  card (status pill, XLM amount, dates, trust checklist), including
+  shareable links like `index.html?invoice=1` with one-click copy.
+- Page recent invoices (`get_invoices`), preflight payability for the
+  connected wallet (`is_payable`), and extend a pending due date.
 - Connect Freighter (testnet) to create / pay / cancel, or copy the exact
   Stellar CLI command the page generates for each action.
 
 ## Tests
 
-13 host-side unit tests (`contracts/stellarpay-guard/src/test.rs`) using a
+16 host-side unit tests (`contracts/stellarpay-guard/src/test.rs`) using a
 real Stellar Asset Contract for token transfers: create/get/count, exact
 transfer on pay, double-payment rejection, cancel flow, only-payee cancel,
 paid-cannot-cancel, wrong expected payer, expiry (including the exact
 due-date boundary), invalid inputs, unknown id, id increments, and a
-failed transfer leaving the invoice pending (atomicity).
+failed transfer leaving the invoice pending (atomicity), due-date
+extension rules, `is_payable` preflight, and invoice paging/cap.
 
 ## Project structure
 
@@ -123,7 +134,8 @@ failed transfer leaving the invoice pending (atomicity).
 contracts/stellarpay-guard/   Soroban contract + tests
 frontend/                     static demo UI (config.js holds the testnet contract id)
 scripts/                      reproducible testnet deploy (CLI + Node variants)
-docs/evidence.md              real testnet evidence (hashes, balances)
+docs/evidence-v1.1.md         current testnet evidence (hashes, guard checks)
+docs/judge-guide.md           2-minute demo script for judges
 docs/evidence.json            machine-readable evidence from the deploy run
 SECURITY.md                   security notes and known limits
 ```
@@ -131,7 +143,7 @@ SECURITY.md                   security notes and known limits
 ## Known limits / next steps
 
 Hackathon scope: no partial payments, refunds or dispute flow, no fiat
-pricing, expired invoices must be re-issued, memos are public on-chain.
+pricing, expired invoices can be extended by the payee before payment (never shortened), memos are public on-chain.
 Natural next steps: SEP-7 payment links / QR codes per invoice, USDC
 support with a trusted-token allowlist in the UI, email/webhook receipts
 from contract events, and a mainnet security review before any real funds.
