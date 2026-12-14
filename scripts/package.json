@@ -1,0 +1,9 @@
+{
+  "name": "stellarpay-guard-scripts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
+    "stellar-hd-wallet": "^2.0.2"
+  }
+}

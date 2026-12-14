@@ -1,0 +1,95 @@
+{
+  "network": "testnet",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "startedAt": "2026-12-14T16:15:05.776Z",
+  "payee": "GDPZBHDFY5UGH76JJGPNYLTKLSB7MZXMYJ6V7P6GV2HS2NNCXEMLB5DK",
+  "payer": "GAUJX654MH63YEPUDWQEC7CRPHU5JDC42XM4ATVUAA7HZFVG7IQ3XA3O",
+  "nativeToken": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "transactions": {
+    "uploadWasm": {
+      "hash": "ddca71e872a8e6f5fd1a7401edd4bb55cfa7b2ad730b5393c739a3b64157acb6",
+      "status": "SUCCESS"
+    },
+    "createContract": {
+      "hash": "b5fc976bf11c5fb198fe1c366f0a400d434389ace5ada94295dc90911b67508c",
+      "status": "SUCCESS"
+    },
+    "createInvoice1": {
+      "hash": "94ddceea2ae8751fd5d1691be0e930450fd22967fdf8683a66ac7977ed70fa47",
+      "status": "SUCCESS"
+    },
+    "payInvoice1": {
+      "hash": "20a4d2332b2dea39360d21e497cdb1f98b8ceed0c8f1a76e85ce06f4ccb32081",
+      "status": "SUCCESS"
+    },
+    "createInvoice2": {
+      "hash": "3933636807d259982bdb90d79f04d9fc2ed82777c1498e27350d6f055a137375",
+      "status": "SUCCESS"
+    },
+    "cancelInvoice2": {
+      "hash": "2221790497aba188b7b3ba402aeea0ec45abbff44de87d26502cef729d28c1e4",
+      "status": "SUCCESS"
+    }
+  },
+  "wasmSha256": "13e847521e0e6a65faeccecb6b2673b477be70abf63aa98f63d4b233140e42ae",
+  "wasmBytes": 8947,
+  "contractId": "CAU2IDQDC5JLJYKW6XKK4IUUIZZSXZJGUF3ZXBX5CX3WXD7REG2KP5GA",
+  "version": "stellarpay-guard/1.0.0",
+  "invoice_count": "0",
+  "invoice1": {
+    "id": "1",
+    "amountStroops": "250000000",
+    "dueAt": 1797869718
+  },
+  "invoice1BeforePay": {
+    "amount": "250000000",
+    "created_at": "1797264923",
+    "due_at": "1797869718",
+    "expected_payer": "GAUJX654MH63YEPUDWQEC7CRPHU5JDC42XM4ATVUAA7HZFVG7IQ3XA3O",
+    "id": "1",
+    "memo": "Logo design - milestone 1",
+    "paid_at": "0",
+    "payee": "GDPZBHDFY5UGH76JJGPNYLTKLSB7MZXMYJ6V7P6GV2HS2NNCXEMLB5DK",
+    "payer": null,
+    "status": [
+      "Pending"
+    ],
+    "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+  },
+  "invoice1Paid": {
+    "amount": "250000000",
+    "created_at": "1797264923",
+    "due_at": "1797869718",
+    "expected_payer": "GAUJX654MH63YEPUDWQEC7CRPHU5JDC42XM4ATVUAA7HZFVG7IQ3XA3O",
+    "id": "1",
+    "memo": "Logo design - milestone 1",
+    "paid_at": "1797264928",
+    "payee": "GDPZBHDFY5UGH76JJGPNYLTKLSB7MZXMYJ6V7P6GV2HS2NNCXEMLB5DK",
+    "payer": "GAUJX654MH63YEPUDWQEC7CRPHU5JDC42XM4ATVUAA7HZFVG7IQ3XA3O",
+    "status": [
+      "Paid"
+    ],
+    "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+  },
+  "doublePayRejected": true,
+  "invoice2": {
+    "id": "2",
+    "statusAfterCancel": {
+      "amount": "100000000",
+      "created_at": "1797264933",
+      "due_at": "1797869718",
+      "expected_payer": null,
+      "id": "2",
+      "memo": "Cancelled demo invoice",
+      "paid_at": "0",
+      "payee": "GDPZBHDFY5UGH76JJGPNYLTKLSB7MZXMYJ6V7P6GV2HS2NNCXEMLB5DK",
+      "payer": null,
+      "status": [
+        "Cancelled"
+      ],
+      "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+    }
+  },
+  "invoiceCountFinal": "2",
+  "finishedAt": "2026-12-14T16:15:38.910Z"
+}

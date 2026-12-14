@@ -1,0 +1,12 @@
+# Rust's output directory
+target
+
+# Local settings
+.soroban
+.stellar
+
+# Never commit keys / local identities
+*.secret
+.env
+
+node_modules/

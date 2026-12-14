@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StellarPay Guard — guarded freelance invoices on Stellar testnet</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>StellarPay Guard</h1>
+    <p class="tagline">
+      Freelance invoices with the amount, destination and payer fixed on-chain.
+      The contract moves the funds payer&nbsp;&rarr;&nbsp;payee — no custody, no
+      altered amounts, no double payment.
+    </p>
+    <p class="badge">Stellar <strong>testnet</strong> demo — no real funds</p>
+    <dl class="meta">
+      <div><dt>Contract</dt><dd id="contract-id">…</dd></div>
+      <div><dt>Version</dt><dd id="contract-version">…</dd></div>
+      <div><dt>Invoices created</dt><dd id="invoice-count">…</dd></div>
+    </dl>
+    <p id="explorer-link"></p>
+  </header>
+
+  <main>
+    <section>
+      <h2>1. Look up an invoice (read-only, no wallet)</h2>
+      <label>Invoice ID <input id="lookup-id" type="number" min="1" value="1" /></label>
+      <button id="lookup-btn" type="button">Get invoice</button>
+      <pre id="lookup-out" aria-live="polite"></pre>
+    </section>
+
+    <section>
+      <h2>2. Create / pay / cancel</h2>
+      <p>
+        Connect the Freighter wallet (testnet) to sign in the browser, or copy
+        the generated Stellar CLI command and run it yourself. Either way the
+        contract enforces the rules — the UI cannot change amount or payee at
+        payment time.
+      </p>
+      <button id="connect-btn" type="button">Connect Freighter (testnet)</button>
+      <p id="wallet-out" aria-live="polite"></p>
+
+      <form id="create-form">
+        <h3>Create invoice (you are the payee)</h3>
+        <label>Amount (XLM) <input id="create-amount" type="number" step="0.0000001" min="0" value="25" required /></label>
+        <label>Expected payer (optional G… address) <input id="create-payer" type="text" placeholder="Leave empty for anyone" /></label>
+        <label>Memo <input id="create-memo" type="text" maxlength="128" value="Logo design - milestone 1" required /></label>
+        <label>Due in (days) <input id="create-days" type="number" min="1" value="7" required /></label>
+        <button type="submit">Create invoice</button>
+      </form>
+
+      <form id="pay-form">
+        <h3>Pay invoice</h3>
+        <label>Invoice ID <input id="pay-id" type="number" min="1" value="1" required /></label>
+        <button type="submit">Pay exact invoice amount</button>
+      </form>
+
+      <form id="cancel-form">
+        <h3>Cancel invoice (payee only, while pending)</h3>
+        <label>Invoice ID <input id="cancel-id" type="number" min="1" value="1" required /></label>
+        <button type="submit">Cancel invoice</button>
+      </form>
+
+      <pre id="action-out" aria-live="polite"></pre>
+    </section>
+
+    <section>
+      <h2>How the guard works</h2>
+      <ul>
+        <li><strong>create_invoice</strong> — payee fixes token, exact amount, memo, due date and optional expected payer.</li>
+        <li><strong>pay_invoice</strong> — contract transfers exactly that amount to that payee; double payment, wrong payer, expired or cancelled invoices are rejected.</li>
+        <li><strong>get_invoice</strong> — anyone can verify an invoice before paying.</li>
+        <li><strong>cancel_invoice</strong> — only the payee, only while pending; paid invoices can never be clawed back.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built for Stellar Hacks: Full Orbit. Testnet only — get test XLM from Friendbot, never send real funds to this demo.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
